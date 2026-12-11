@@ -14,6 +14,15 @@ echo 'src-git smpackage https://github.com/kenzok8/small-package' >> feeds.conf.
 # 添加第三方源，iStore 应用商店，编译时包名输入 luci-app-store
 echo 'src-git store https://github.com/linkease/istore.git;main' >> feeds.conf.default
 
+# The pinned lkiuyu source omits libffi, but the current packages feed's glib2 requires it.
+LIBFFI_COMMIT=59d04cd0edc15baf61555df084aaf398c53cf45c
+mkdir -p package/libs/libffi
+curl -fsSL "https://raw.githubusercontent.com/openwrt/openwrt/${LIBFFI_COMMIT}/package/libs/libffi/Makefile" \
+  -o package/libs/libffi/Makefile || exit 1
+grep -q '^PKG_NAME:=libffi$' package/libs/libffi/Makefile || {
+  echo 'Downloaded libffi package definition is invalid.' >&2
+  exit 1
+}
 
 # OpenClash代理
 # git clone --depth 1 https://github.com/vernesong/OpenClash.git OpenClash
@@ -23,6 +32,3 @@ echo 'src-git store https://github.com/linkease/istore.git;main' >> feeds.conf.d
 
 # 调试
 # sed -i 's|src-git-full openstick https://github.com/lkiuyu/openstick-feeds.git|src-git-full openstick https://github.com/xuxin1955/openstick-feeds|g' feeds.conf.default
-
-
-
